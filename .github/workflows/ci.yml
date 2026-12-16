@@ -31,11 +31,12 @@ jobs:
     - name: Check out code into the Go module directory
       uses: actions/checkout@v4
 
-    - name: Install go-lang-migrate
+    - name: Install golang-migrate
       run: |
-        curl -L https://github.com/golang-migrate/migrate/releases/download/v4.20.1/migrate.linux-amd64.tar.gz | tar -xz
-        sudo mv migrate.linux-amd64 /usr/bin/migrate
-        which migrate
+        curl -L https://github.com/golang-migrate/migrate/releases/download/v4.20.1/migrate.linux-amd64.tar.gz -o migrate.tar.gz
+        tar -xzf migrate.tar.gz
+        sudo mv migrate /usr/local/bin/migrate
+        migrate -version
   
     - name: Run migrations
       run: make migrateup
