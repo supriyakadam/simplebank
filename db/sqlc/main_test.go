@@ -7,18 +7,20 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-)
-
-const (
-	dbSource = "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable"
+	"github.com/supriyakadam/simplebank/util"
 )
 
 var testQueries *Queries
 var testDB *pgxpool.Pool
+var testStore Store
 
 func TestMain(m *testing.M) {
+	config, errConfig := util.LoadConfig("../..")
+	if errConfig != nil {
+		log.Fatal("cannot load config:", errConfig)
+	}
 	var err error
-	testDB, err = pgxpool.New(context.Background(), dbSource)
+	testDB, err = pgxpool.New(context.Background(), config.DBSource)
 	if err != nil {
 		log.Fatal("cannot connect to db:", err)
 	}
@@ -29,7 +31,7 @@ func TestMain(m *testing.M) {
 	}
 
 	testQueries = New(testDB)
-
+	testStore = NewStore(testDB)
 	code := m.Run()
 
 	testDB.Close()

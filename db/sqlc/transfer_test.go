@@ -60,7 +60,7 @@ func TestListTransfers(t *testing.T) {
 	for i := 0; i < 10; i++ {
 		CreateRandomTransfer(t, fromAccount, toAccount)
 	}
-	
+
 	arg := ListTransfersParams{
 		FromAccount: fromAccount.ID,
 		ToAccount:   toAccount.ID,

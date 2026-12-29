@@ -97,14 +97,14 @@ func TestTransferTx(t *testing.T) {
 		require.True(t, diff1%amount == 0)
 
 		k := int(diff1 / amount)
-		require.True(t, k >= 1 && k <= n)	
+		require.True(t, k >= 1 && k <= n)
 		require.NotContains(t, existed, k)
-		existed[k] = true 
+		existed[k] = true
 	}
-	
+
 	updatedAccount1, err := store.GetAccount(context.Background(), account1.ID)
 	require.NoError(t, err)
-	
+
 	updatedAccount2, err := store.GetAccount(context.Background(), account2.ID)
 	require.NoError(t, err)
 	fmt.Println(">> after:", updatedAccount1.Balance, updatedAccount2.Balance)
@@ -147,10 +147,10 @@ func TestTransferTxDeadlock(t *testing.T) {
 		require.NoError(t, err)
 
 	}
-	
+
 	updatedAccount1, err := store.GetAccount(context.Background(), account1.ID)
 	require.NoError(t, err)
-	
+
 	updatedAccount2, err := store.GetAccount(context.Background(), account2.ID)
 	require.NoError(t, err)
 	fmt.Println(">> after:", updatedAccount1.Balance, updatedAccount2.Balance)

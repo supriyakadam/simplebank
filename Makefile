@@ -16,11 +16,22 @@ dropdb:
 migrateup:
 	migrate -path db/migrations -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" --verbose up
 
+migrateup1:
+	migrate -path db/migrations -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" --verbose up 1
+
 migratedown:
 	migrate -path db/migrations -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" --verbose down
+
+migratedown1:
+	migrate -path db/migrations -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" --verbose down 1
 sqlc:
 	sqlc generate
 test:
 	go test -v -cover ./...
 
-.PHONY: createdb dropdb runpostgres startpostgres stoppostgres migrateup migratedown
+server:
+	go run main.go
+mock:
+	mockgen -package mockdb -destination db/mock/store.go github.com/supriyakadam/simplebank/db/sqlc Store
+
+.PHONY: createdb dropdb runpostgres startpostgres stoppostgres migrateup migratedown server sqlc test mock migratedown1 migrateup1

@@ -8,19 +8,26 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Store struct {
+type Store interface {
+	Querier
+	TransferTx(ctx context.Context, arg TransferTxParams) (TransferTxResult, error)
+}
+
+type SQLStore struct {
 	*Queries
 	db *pgxpool.Pool
 }
+
 // Creates a new Store.
-func NewStore(db *pgxpool.Pool) *Store {
-	return &Store{
+func NewStore(db *pgxpool.Pool) Store {
+	return &SQLStore{
 		db:      db,
 		Queries: New(db),
 	}
+	
 }
 
-func (store *Store) execTx(
+func (store *SQLStore) execTx(
 	ctx context.Context,
 	fn func(*Queries) error,
 ) (err error) {
@@ -54,20 +61,19 @@ type TransferTxParams struct {
 }
 
 type TransferTxResult struct {
-	Transfer  Transfer `json:"transfer"`
-	FromEntry Entry    `json:"from_entry"`
-	ToEntry   Entry    `json:"to_entry"`
-	FromAccount Account `json:"from_account"`
-	ToAccount   Account `json:"to_account"`	
+	Transfer    Transfer `json:"transfer"`
+	FromEntry   Entry    `json:"from_entry"`
+	ToEntry     Entry    `json:"to_entry"`
+	FromAccount Account  `json:"from_account"`
+	ToAccount   Account  `json:"to_account"`
 }
 
-func (store *Store) TransferTx(ctx context.Context, arg TransferTxParams) (TransferTxResult, error) {
+func (store *SQLStore) TransferTx(ctx context.Context, arg TransferTxParams) (TransferTxResult, error) {
 	var result TransferTxResult
 
 	err := store.execTx(ctx, func(q *Queries) error {
 		var err error
 
-		
 		result.Transfer, err = q.CreateTransfer(ctx, CreateTransferParams{
 			FromAccount: arg.FromAccount,
 			ToAccount:   arg.ToAccount,
@@ -76,7 +82,7 @@ func (store *Store) TransferTx(ctx context.Context, arg TransferTxParams) (Trans
 		if err != nil {
 			return err
 		}
-		
+
 		result.FromEntry, err = q.CreateEntry(ctx, CreateEntryParams{
 			AccountID: arg.FromAccount,
 			Amount:    -arg.Amount,
@@ -85,7 +91,6 @@ func (store *Store) TransferTx(ctx context.Context, arg TransferTxParams) (Trans
 			return err
 		}
 
-		
 		result.ToEntry, err = q.CreateEntry(ctx, CreateEntryParams{
 			AccountID: arg.ToAccount,
 			Amount:    arg.Amount,
@@ -93,11 +98,11 @@ func (store *Store) TransferTx(ctx context.Context, arg TransferTxParams) (Trans
 		if err != nil {
 			return err
 		}
-	
-		if (arg.FromAccount < arg.ToAccount) {
-			result.FromAccount, result.ToAccount, err = addMoney(ctx, q, arg.FromAccount, -arg.Amount,arg.ToAccount, arg.Amount)
+
+		if arg.FromAccount < arg.ToAccount {
+			result.FromAccount, result.ToAccount, err = addMoney(ctx, q, arg.FromAccount, -arg.Amount, arg.ToAccount, arg.Amount)
 		} else {
-			result.FromAccount, result.ToAccount, err = addMoney(ctx, q, arg.ToAccount, arg.Amount,arg.FromAccount, -arg.Amount)
+			result.FromAccount, result.ToAccount, err = addMoney(ctx, q, arg.ToAccount, arg.Amount, arg.FromAccount, -arg.Amount)
 		}
 		return err
 	})
@@ -113,7 +118,7 @@ func addMoney(
 	accountID2 int64,
 	amount2 int64,
 ) (account1 Account, account2 Account, err error) {
-	account1, err = q.AddAccountBalance(ctx, AddAccountBalanceParams {
+	account1, err = q.AddAccountBalance(ctx, AddAccountBalanceParams{
 		Amount: amount1,
 		ID:     accountID1,
 	})
