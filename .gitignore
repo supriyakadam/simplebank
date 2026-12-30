@@ -1,0 +1,14 @@
+# # Environment secrets
+# .env
+# app.env
+# prod.env
+
+# Compiled Go binaries
+main
+*.exe
+*.test
+
+# Temporary folders & OS files
+tmp/
+.DS_Store
+.vscode/
