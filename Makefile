@@ -1,5 +1,5 @@
 runpostgres:
-	docker run --name postgres18.6 -p 5432:5432 -e POSTGRES_USER=root -e POSTGRES_PASSWORD=secret -d postgres:18.6-alpine
+	docker run --name postgres18.6 --network bank-network -p 5432:5432 -e POSTGRES_USER=root -e POSTGRES_PASSWORD=secret -d postgres:18.6-alpine
 
 startpostgres:
 	docker start postgres18.6
