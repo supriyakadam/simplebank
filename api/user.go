@@ -3,6 +3,7 @@ package api
 import (
 	"database/sql"
 	"errors"
+	"log"
 	"net/http"
 	"time"
 
@@ -44,6 +45,7 @@ func (server *Server) createUser(ctx *gin.Context) {
 		return
 	}
 	hashedPassword, err := util.HashPassword(req.Password)
+	log.Println("hashedPassword", hashedPassword)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, errResponse(err))
 		return
